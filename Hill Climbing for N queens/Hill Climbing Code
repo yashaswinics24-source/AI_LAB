@@ -1,0 +1,41 @@
+import random
+
+def cost(a):
+    c = 0
+    for i in range(4):
+        for j in range(i + 1, 4):
+            if a[i] == a[j] or abs(a[i] - a[j]) == abs(i - j):
+                c += 1
+    return c
+
+a = list(map(int, input("Enter 4 queen positions (0-3): ").split()))
+
+if len(a) != 4 or any(x < 0 or x > 3 for x in a):
+    print("Invalid input")
+else:
+    while cost(a) != 0:
+        current = cost(a)
+        print("\nCurrent state:", a, "Cost:", current)
+
+        neighbors = []
+        for i in range(4):
+            for j in range(4):
+                if a[i] != j:
+                    b = a.copy()
+                    b[i] = j
+                    neighbors.append(b)
+                    print("Neighbor:", b, "Cost:", cost(b))
+
+        best_cost = min(cost(b) for b in neighbors)
+        best = [b for b in neighbors if cost(b) == best_cost]
+
+        if best_cost < current:
+            a = best[0]
+            print("Best neighbor:", a, "Cost:", cost(a))
+        else:
+            print("Local minimum. Restarting...")
+            a = [random.randint(0, 3) for i in range(4)]
+
+    print("\nGoal state:", a)
+    print("Final cost:", cost(a))
+    print("Solution found!")

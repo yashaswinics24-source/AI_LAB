@@ -1,0 +1,59 @@
+import random
+import math
+
+N = 8
+
+def heuristic(b):
+    return sum(
+        1 for i in range(N) for j in range(i + 1, N)
+        if b[i] == b[j] or abs(b[i] - b[j]) == abs(i - j)
+    )
+
+def display(b):
+    for r in range(N):
+        print(" ".join("Q" if b[c] == r else "." for c in range(N)))
+
+def simulated_annealing(b):
+    for restart in range(100):
+        T = 100
+        current = b[:] if restart == 0 else [random.randint(0, 7) for _ in range(N)]
+
+        while T > 0.01:
+            h = heuristic(current)
+
+            if h == 0:
+                return current
+
+            neighbor = current[:]
+            col = random.randint(0, 7)
+            neighbor[col] = random.randint(0, 7)
+
+            delta = heuristic(neighbor) - h
+
+            if delta < 0 or random.random() < math.exp(-delta / T):
+                current = neighbor
+
+            T *= 0.95
+
+    return None
+
+values = list(map(int, input("Enter 8 row positions (1-8): ").split()))
+
+if len(values) != 8 or any(x < 1 or x > 8 for x in values):
+    print("Invalid input! Enter exactly 8 numbers from 1 to 8.")
+else:
+    board = [x - 1 for x in values]
+
+    print("Initial state:", values)
+    print("Initial heuristic:", heuristic(board))
+
+    solution = simulated_annealing(board)
+
+    if solution is not None:
+        print("\nFinal solution:", [x + 1 for x in solution])
+        print("Final heuristic:", heuristic(solution))
+        print("\nFinal board:")
+        display(solution)
+    else:
+        print("Solution not found. Run again.")
+
