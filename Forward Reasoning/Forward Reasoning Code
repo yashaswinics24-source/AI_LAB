@@ -1,0 +1,109 @@
+KB = [
+    ("American", "Robert"),
+    ("Weapon", "T1"),
+    ("Sells", "Robert", "T1", "A"),
+    ("Hostile", "A")
+]
+
+rules = [
+    (
+        [
+            ("American", "p"),
+            ("Weapon", "q"),
+            ("Sells", "p", "q", "r"),
+            ("Hostile", "r")
+        ],
+        ("Criminal", "p")
+    )
+]
+
+def match(premises, facts, subst=None):
+    if subst is None:
+        subst = {}
+
+    if not premises:
+        return [subst]
+
+    results = []
+    first = premises[0]
+
+    for fact in facts:
+        if first[0] != fact[0]:
+            continue
+
+        new_subst = subst.copy()
+        valid = True
+
+        for x, y in zip(first, fact):
+            if x.islower():
+                if x in new_subst and new_subst[x] != y:
+                    valid = False
+                    break
+                new_subst[x] = y
+            elif x != y:
+                valid = False
+                break
+
+        if valid:
+            results.extend(
+                match(premises[1:], facts, new_subst)
+            )
+
+    return results
+
+
+def substitute(expression, subst):
+    return tuple(subst.get(x, x) for x in expression)
+
+
+def forward_chaining(KB, rules, query):
+
+    step = 1
+
+    print("Initial Knowledge Base:")
+    for fact in KB:
+        print(fact)
+
+    while True:
+        new_facts = []
+
+        for premises, conclusion in rules:
+
+            print("\nRule:", premises, "=>", conclusion)
+
+            substitutions = match(premises, KB)
+
+            for subst in substitutions:
+                print("\nStep", step)
+                print("Substitution:", subst)
+
+                new_fact = substitute(conclusion, subst)
+
+                if new_fact not in KB and new_fact not in new_facts:
+                    new_facts.append(new_fact)
+
+                    print("New Fact Generated:", new_fact)
+                    step += 1
+                else:
+                    print("Fact already exists:", new_fact)
+
+        if not new_facts:
+            break
+
+        KB.extend(new_facts)
+
+        print("\nUpdated Knowledge Base:")
+        for fact in KB:
+            print(fact)
+
+        if query in KB:
+            print("\nQuery Proved:", query)
+            return True
+
+    print("\nQuery Cannot Be Proved")
+    return False
+
+
+query = ("Criminal", "Robert")
+
+forward_chaining(KB, rules, query)

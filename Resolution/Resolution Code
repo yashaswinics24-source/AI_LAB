@@ -1,0 +1,57 @@
+def resolution(kb):
+    clauses = kb.copy()
+
+    while True:
+        new_clauses = []
+
+        for i in range(len(clauses)):
+            for j in range(i + 1, len(clauses)):
+
+                c1 = clauses[i]
+                c2 = clauses[j]
+
+                for l1 in c1:
+                    for l2 in c2:
+
+                        if l1[0] != l2[0] and l1[1] == l2[1]:
+
+                            if l1[2] == l2[2] or l1[2] == "x":
+
+                                remaining = [l for l in c1 if l != l1]
+                                remaining += [l for l in c2 if l != l2]
+
+                                remaining = [
+                                    (sign, pred,
+                                     "Socrates" if arg == "x" else arg)
+                                    for sign, pred, arg in remaining
+                                ]
+
+                                if len(remaining) == 0:
+                                    return True
+
+                                if remaining not in clauses and remaining not in new_clauses:
+                                    new_clauses.append(remaining)
+
+        if not new_clauses:
+            return False
+
+        clauses.extend(new_clauses)
+
+
+kb = [
+    [(True, "Human", "x"), (False, "Mortal", "x")],
+    [(False, "Human", "Socrates")],
+    [(True, "Mortal", "Socrates")]
+]
+
+print("Knowledge Base:")
+print("1. All humans are mortal.")
+print("2. Socrates is a human.")
+print("\nQuery: Is Socrates mortal?")
+
+if resolution(kb):
+    print("\nResolution successful!")
+    print("Socrates is mortal.")
+    print("Empty clause obtained.")
+else:
+    print("Resolution failed.")
